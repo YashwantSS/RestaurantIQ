@@ -1,0 +1,10 @@
+export type Session = { organizationId: string; branchId: string; role: "OWNER" | "MANAGER" | "CASHIER"; expiresInSeconds: number };
+export type RegisterInput = { organizationName: string; branchName: string; ownerName: string; email: string; password: string; currency: string };
+export type RegisterResult = { organizationId: string; branchId: string; userId: string; message: string };
+export type Category = { id: string; name: string; sortOrder: number; active: boolean };
+export type MenuItem = { id: string; categoryId: string; categoryName: string; name: string; description: string | null; price: number; available: boolean };
+export type OrderStatus = "OPEN" | "PAID" | "CANCELLED";
+export type OrderLine = { menuItemId: string; name: string; quantity: number; unitPrice: number; lineTotal: number };
+export type Order = { id: string; currency: string; subtotal: number; tax: number; total: number; status: OrderStatus; createdAt: string; items: OrderLine[] };
+export type DailyOverview = { date: string; branchId: string; currency: string; orderCount: number; paidOrderCount: number; paymentCount: number; grossSales: number; averagePaidOrderValue: number };
+export type WorkspaceResource = { id: string; name: string; email: string | null; role: string | null; currency: string | null };

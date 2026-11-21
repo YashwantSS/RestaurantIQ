@@ -1,0 +1,14 @@
+$kind: http-request
+method: POST
+url: 'http://localhost:8080/api/v1/menu/items'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "categoryId": "9970ff36-afb1-4995-9fb3-1c70f5c95a1d",
+      "name": "Burger",
+      "description": "Classic burger",
+      "price": 12.50
+    }

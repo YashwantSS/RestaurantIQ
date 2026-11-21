@@ -1,0 +1,4 @@
+import { AlertCircle, LoaderCircle } from "lucide-react";
+export function LoadingState({ label = "Loading your workspace…" }: { label?: string }) { return <div className="surface flex min-h-48 items-center justify-center gap-3 p-8 text-sm text-slate-500"><LoaderCircle className="animate-spin text-[#c94f35]" size={19}/>{label}</div>; }
+export function ErrorState({ message }: { message: string }) { return <div className="surface flex items-start gap-3 p-5 text-sm text-rose-700"><AlertCircle size={18} className="mt-0.5 shrink-0"/><span>{message}</span></div>; }
+export function EmptyState({ title, message }: { title: string; message: string }) { return <div className="p-10 text-center"><div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-orange-50 text-[#c94f35]"><AlertCircle size={20}/></div><p className="font-semibold text-slate-800">{title}</p><p className="mt-1 text-sm text-slate-500">{message}</p></div>; }

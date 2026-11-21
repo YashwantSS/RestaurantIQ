@@ -1,0 +1,36 @@
+"use client";
+import { useEffect, useState } from "react";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Building2, Check, Copy, KeyRound, Users } from "lucide-react";
+import { api } from "@/lib/api";
+import { AppShell } from "@/components/layout/app-shell";
+import { ErrorState, LoadingState } from "@/components/layout/page-state";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const branchSchema = z.object({ name: z.string().trim().min(1).max(120), currency: z.string().regex(/^[A-Z]{3}$/).optional() });
+const userSchema = z.object({ branchId: z.string().uuid(), name: z.string().trim().min(1).max(120), email: z.string().email().max(254), password: z.string().min(10).max(100), role: z.enum(["MANAGER", "CASHIER"]) });
+type UserValues = z.infer<typeof userSchema>;
+
+function ResourceNotice({ id, name }: { id: string; name: string }) {
+  const [copied, setCopied] = useState(false);
+  return <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4"><div className="flex items-center gap-2 text-sm font-semibold text-emerald-800"><Check size={16}/>{name} created</div><p className="mt-2 text-xs text-emerald-800/80">Save this ID. The API does not provide a branch or staff directory.</p><div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 break-all rounded-lg bg-white/80 px-3 py-2 text-xs text-slate-700">{id}</code><button type="button" className="btn btn-secondary p-2" onClick={async () => { await navigator.clipboard.writeText(id); setCopied(true); }} aria-label="Copy ID">{copied ? <Check size={15}/> : <Copy size={15}/>}</button></div></div>;
+}
+
+export default function WorkspacePage() {
+  const session = useQuery({ queryKey: ["session"], queryFn: api.session }); const allowed = session.data?.role === "OWNER" || session.data?.role === "MANAGER"; const owner = session.data?.role === "OWNER";
+  const [branchResult, setBranchResult] = useState<{ id: string; name: string } | null>(null); const [userResult, setUserResult] = useState<{ id: string; name: string } | null>(null); const [error, setError] = useState("");
+  const branchForm = useForm({ resolver: zodResolver(branchSchema), defaultValues: { name: "", currency: undefined as string | undefined } });
+  const userForm = useForm<UserValues>({ resolver: zodResolver(userSchema), defaultValues: { branchId: "", name: "", email: "", password: "", role: "CASHIER" } });
+  useEffect(() => { if (session.data && !userForm.formState.isDirty) userForm.setValue("branchId", session.data.branchId); }, [session.data, userForm]);
+  const createBranch = useMutation({ mutationFn: api.createBranch, onSuccess: (result) => { setBranchResult({ id: result.id, name: result.name }); setError(""); branchForm.reset({ name: "", currency: undefined }); }, onError: (e: Error) => setError(e.message) });
+  const createUser = useMutation({ mutationFn: api.createUser, onSuccess: (result) => { setUserResult({ id: result.id, name: result.name }); setError(""); userForm.reset({ branchId: session.data?.branchId ?? "", name: "", email: "", password: "", role: "CASHIER" }); }, onError: (e: Error) => setError(e.message) });
+  return <AppShell title="Workspace" description="Set up branch locations and staff access for your organization.">
+    {session.isPending ? <LoadingState/> : session.isError ? <ErrorState message={session.error.message}/> : !allowed ? <div className="surface p-6 text-sm text-slate-600">Your role does not have access to workspace administration.</div> : <><div className="mb-5 rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-sm leading-6 text-blue-900">Branch and staff listing endpoints are not available yet. You can create records here and copy their IDs. A login is always scoped to the branch assigned to that staff account.</div><div className="grid gap-5 xl:grid-cols-2">
+      {owner && <section className="surface p-6"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-orange-50 text-[#c94f35]"><Building2 size={19}/></span><div><h2 className="font-bold text-slate-800">Add a branch</h2><p className="text-xs text-slate-400">Create a new location in your organization.</p></div></div><form className="mt-6 space-y-4" onSubmit={branchForm.handleSubmit((v) => createBranch.mutate(v))}><label className="block text-sm font-semibold">Branch name<input className="input mt-1.5" placeholder="Riverside" {...branchForm.register("name")}/></label><label className="block text-sm font-semibold">Currency <span className="font-normal text-slate-400">(optional)</span><input className="input mt-1.5 uppercase" maxLength={3} placeholder="Uses the current branch currency" {...branchForm.register("currency", { setValueAs: (v) => v ? v.toUpperCase() : undefined })}/></label>{error && <p role="alert" className="text-sm text-rose-600">{error}</p>}<button className="btn btn-primary" disabled={createBranch.isPending}>Create branch</button></form>{branchResult && <ResourceNotice id={branchResult.id} name={branchResult.name}/>}</section>}
+      <section className="surface p-6"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-600"><Users size={19}/></span><div><h2 className="font-bold text-slate-800">Add a staff account</h2><p className="text-xs text-slate-400">Provision a manager or cashier for a branch.</p></div></div><form className="mt-6 space-y-4" onSubmit={userForm.handleSubmit((v) => createUser.mutate(v))}><label className="block text-sm font-semibold">Branch ID<input className="input mt-1.5 font-mono text-xs" placeholder="UUID for the staff member's branch" {...userForm.register("branchId")}/><span className="mt-1 block text-xs font-normal text-slate-400">Starts with your current branch. Paste another branch ID if needed.</span></label><div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-semibold">Full name<input className="input mt-1.5" placeholder="Sam Lee" {...userForm.register("name")}/></label><label className="block text-sm font-semibold">Role<div className="mt-1.5"><Select value={userForm.watch("role")} onValueChange={(v) => userForm.setValue("role", v as UserValues["role"])}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="MANAGER">Manager</SelectItem><SelectItem value="CASHIER">Cashier</SelectItem></SelectContent></Select></div></label></div><label className="block text-sm font-semibold">Email address<input className="input mt-1.5" type="email" autoComplete="off" placeholder="sam@restaurant.com" {...userForm.register("email")}/></label><label className="block text-sm font-semibold">Temporary password<input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="At least 10 characters" {...userForm.register("password")}/></label>{error && <p role="alert" className="text-sm text-rose-600">{error}</p>}<button className="btn btn-primary" disabled={createUser.isPending}><KeyRound size={15}/> Create staff account</button></form>{userResult && <ResourceNotice id={userResult.id} name={userResult.name}/>}</section>
+    </div></>}
+  </AppShell>;
+}
