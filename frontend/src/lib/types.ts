@@ -8,3 +8,5 @@ export type OrderLine = { menuItemId: string; name: string; quantity: number; un
 export type Order = { id: string; currency: string; subtotal: number; tax: number; total: number; status: OrderStatus; createdAt: string; items: OrderLine[] };
 export type DailyOverview = { date: string; branchId: string; currency: string; orderCount: number; paidOrderCount: number; paymentCount: number; grossSales: number; averagePaidOrderValue: number };
 export type WorkspaceResource = { id: string; name: string; email: string | null; role: string | null; currency: string | null };
+export type BranchSummary = { id: string; name: string; currency: string };
+export type StaffSummary = { id: string; branchId: string; branchName: string; name: string; email: string; role: "OWNER" | "MANAGER" | "CASHIER"; active: boolean };

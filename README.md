@@ -78,10 +78,14 @@ All endpoints use JSON. Except registration and login, send `Authorization: Bear
 | -------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
 | POST     | `/api/v1/auth/register`                                                  | Create an organization, first branch, and OWNER user |
 | POST     | `/api/v1/auth/login`                                                     | Login with `organizationId`, email, and password     |
+| GET      | `/api/v1/workspace/branches`                                             | Owner/manager lists organization branches            |
+| GET      | `/api/v1/workspace/users`                                                | Owner/manager lists organization staff               |
 | POST     | `/api/v1/workspace/branches`                                             | Owner creates an organization branch                 |
 | POST     | `/api/v1/workspace/users`                                                | Owner/manager provisions a MANAGER or CASHIER        |
 | GET/POST | `/api/v1/menu/categories`                                                | List/create categories for token branch              |
 | GET/POST | `/api/v1/menu/items`                                                     | List/create items for token branch                   |
+| PUT      | `/api/v1/menu/items/{itemId}`                                            | Owner/manager edits an item in token branch          |
+| DELETE   | `/api/v1/menu/items/{itemId}`                                            | Owner/manager archives an item (soft removal)        |
 | GET/POST | `/api/v1/orders`                                                         | List recent orders / create priced order             |
 | POST     | `/api/v1/orders/{orderId}/payments`                                      | Record a full or partial payment                     |
 | GET      | `/api/v1/analytics/daily-overview?date=2026-11-02&timezone=Asia/Kolkata` | Daily branch metrics                                 |
@@ -95,7 +99,7 @@ Order request example:
 }
 ```
 
-Tax rate is a percentage. A payment may be split across multiple records; an order becomes `PAID` when recorded payments equal its total. The current MVP has no AI forecasting or natural-language analytics, refunds, discounts, inventory, online payment gateway, refresh tokens, staff invitation flow, or pagination beyond the latest 100 orders.
+Tax rate is a percentage. A payment may be split across multiple records; an order becomes `PAID` when recorded payments equal its total. Cashiers can view menu/orders and use order, payment, and analytics features; menu and workspace administration are limited to owners and managers, while branch creation is owner-only. Menu item deletion is a soft archive that sets `available=false`, preserving past order history. The current MVP has no AI forecasting or natural-language analytics, refunds, discounts, inventory, online payment gateway, refresh tokens, staff invitation flow, or pagination beyond the latest 100 orders.
 
 ## Database and security notes
 

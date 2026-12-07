@@ -30,11 +30,13 @@ The Next.js route handler under `src/app/api/backend` forwards requests to Sprin
 
 TanStack Query owns remote data and mutation invalidation. React Hook Form and Zod validate user input against the field constraints in the Spring DTOs. Recharts draws order activity from the backend's latest-100 order list; daily sales cards use the actual daily-overview endpoint. Lucide supplies the interface icons.
 
-## Known backend limits reflected in the UI
+## Role access and branch workspace
 
-- The token is branch-scoped. There is no branch list or branch-switch endpoint. Owners can create branches; this screen gives the returned ID so they can provision a staff user assigned to it and sign in as that user.
-- Categories and menu items can be listed and created, but the backend has no edit/archive endpoints.
+- Every login remains scoped to one branch. Owners and managers can list branches and staff for their organization. Owners create branches; owners and managers provision manager or cashier accounts. Sign in with a staff account assigned to another branch to use that branch.
+- Owners and managers can create categories and menu items, edit items, and archive items. Archiving sets an item unavailable so new orders cannot use it, while preserving existing order history. Cashiers can view menu data and create orders and payments; they cannot access Workspace or manage the menu.
 - Orders return only the latest 100 records. Payment history and outstanding balance are not part of an order response, so the payment form asks for the amount received and leaves the backend to validate it.
 - Daily overview provides one selected date, not a historical time series. The order activity chart is derived from the latest 100 orders and is labeled accordingly.
+
+The backend enforces role permissions and organization/branch scoping. The frontend hides management navigation and controls for cashiers for clarity; those controls are not the security boundary.
 
 The UI currently uses a small set of shadcn/ui-compatible components built from Radix primitives and Tailwind utility classes, with the project configured for the shadcn `new-york` style.

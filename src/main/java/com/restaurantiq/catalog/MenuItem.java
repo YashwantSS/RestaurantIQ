@@ -14,5 +14,7 @@ public class MenuItem {
     @Column(nullable=false) private boolean available=true;
     protected MenuItem(){ }
     public MenuItem(MenuCategory category,String name,String description,BigDecimal price){this.category=category;this.name=name;this.description=description;this.price=price;}
+    public void update(MenuCategory category,String name,String description,BigDecimal price,boolean available){this.category=category;this.name=name;this.description=description;this.price=price;this.available=available;}
+    public void archive(){this.available=false;}
     public UUID getId(){return id;} public MenuCategory getCategory(){return category;} public String getName(){return name;} public String getDescription(){return description;} public BigDecimal getPrice(){return price;} public boolean isAvailable(){return available;}
 }

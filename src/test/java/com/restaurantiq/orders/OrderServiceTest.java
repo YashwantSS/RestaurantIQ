@@ -19,7 +19,7 @@ class OrderServiceTest {
  @BeforeEach void setUp(){
   orders=mock(OrderRepository.class);items=mock(MenuItemRepository.class);users=mock(UserRepository.class);branches=mock(BranchRepository.class);
   service=new OrderService(orders,items,users,branches);principal=new CurrentUser(userId,orgId,branchId,"owner@example.test","OWNER");
-  var branch=mock(Branch.class);var organization=mock(Organization.class);when(branch.getOrganization()).thenReturn(organization);
+  var branch=mock(Branch.class);var organization=mock(Organization.class);when(branch.getOrganization()).thenReturn(organization);when(branch.getId()).thenReturn(branchId);when(organization.getId()).thenReturn(orgId);
   when(branches.findByIdAndOrganization_Id(branchId,orgId)).thenReturn(Optional.of(branch));
   var user=mock(AppUser.class);when(user.getOrganization()).thenReturn(organization);when(user.getBranch()).thenReturn(branch);when(user.isActive()).thenReturn(true);
   when(users.findById(userId)).thenReturn(Optional.of(user));
