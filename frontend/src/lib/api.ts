@@ -17,6 +17,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   register: (body: RegisterInput) => request<RegisterResult>("/auth/register", { method: "POST", body: JSON.stringify(body) }),
   login: (body: { organizationId: string; email: string; password: string }) => request<Session>("/auth/login", { method: "POST", body: JSON.stringify(body) }),
+  demo: () => request<Session>("/auth/demo", { method: "POST" }),
   logout: () => request<{ ok: true }>("/auth/logout", { method: "POST" }),
   session: () => request<Session | null>("/auth/session"),
   categories: () => request<Category[]>("/menu/categories"),

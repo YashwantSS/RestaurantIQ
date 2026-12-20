@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 const COOKIE = "riq_session";
-const backend = () => (process.env.BACKEND_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
+const backend = () => (process.env.BACKEND_API_URL ?? (process.env.BACKEND_HOST ? `http://${process.env.BACKEND_HOST}` : "http://localhost:8080")).replace(/\/$/, "");
 type RouteContext = { params: Promise<{ path: string[] }> };
 
 async function handler(request: NextRequest, context: RouteContext) {
@@ -24,7 +24,7 @@ async function handler(request: NextRequest, context: RouteContext) {
     } catch { return NextResponse.json({ message: "Could not connect to the RestaurantIQ API" }, { status: 503 }); }
   }
 
-  const isLogin = route === "auth/login" && request.method === "POST";
+  const isLogin = (route === "auth/login" || route === "auth/demo") && request.method === "POST";
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (!isLogin && route !== "auth/register" && !token) return NextResponse.json({ message: "Authentication required" }, { status: 401 });
@@ -43,7 +43,7 @@ async function handler(request: NextRequest, context: RouteContext) {
   const text = await upstream.text();
   let data: unknown = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = { message: text || "Unexpected backend response" }; }
-  const response = NextResponse.json(data, { status: upstream.status });
+  const response = upstream.status === 204 ? new NextResponse(null, { status: 204 }) : NextResponse.json(data, { status: upstream.status });
   if (isLogin && upstream.ok && data && typeof data === "object" && "accessToken" in data) {
     const login = data as { accessToken: string; expiresInSeconds: number; organizationId: string; branchId: string; role: SessionRole };
     const sanitized = NextResponse.json({ organizationId: login.organizationId, branchId: login.branchId, role: login.role, expiresInSeconds: login.expiresInSeconds }, { status: upstream.status });
@@ -53,5 +53,5 @@ async function handler(request: NextRequest, context: RouteContext) {
   if (upstream.status === 401 && token) response.cookies.delete(COOKIE);
   return response;
 }
-type SessionRole = "OWNER" | "MANAGER" | "CASHIER";
+type SessionRole = "OWNER" | "MANAGER" | "CASHIER" | "DEMO";
 export { handler as GET, handler as POST, handler as PUT, handler as PATCH, handler as DELETE };

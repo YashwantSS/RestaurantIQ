@@ -9,5 +9,5 @@ import java.util.List;
 public class OrderController {
  private final OrderService service; public OrderController(OrderService service){this.service=service;}
  @PostMapping @PreAuthorize("hasAnyRole('OWNER','MANAGER','CASHIER')") OrderDtos.OrderResponse create(@AuthenticationPrincipal CurrentUser u,@Valid @RequestBody OrderDtos.CreateOrderRequest r){return service.create(u,r);}
- @GetMapping @PreAuthorize("hasAnyRole('OWNER','MANAGER','CASHIER')") List<OrderDtos.OrderResponse> list(@AuthenticationPrincipal CurrentUser u){return service.list(u);}
+ @GetMapping @PreAuthorize("hasAnyRole('OWNER','MANAGER','CASHIER','DEMO')") List<OrderDtos.OrderResponse> list(@AuthenticationPrincipal CurrentUser u){return service.list(u);}
 }

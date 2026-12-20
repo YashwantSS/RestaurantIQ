@@ -1,4 +1,4 @@
-export type Session = { organizationId: string; branchId: string; role: "OWNER" | "MANAGER" | "CASHIER"; expiresInSeconds: number };
+export type Session = { organizationId: string; branchId: string; role: "OWNER" | "MANAGER" | "CASHIER" | "DEMO"; expiresInSeconds: number };
 export type RegisterInput = { organizationName: string; branchName: string; ownerName: string; email: string; password: string; currency: string };
 export type RegisterResult = { organizationId: string; branchId: string; userId: string; message: string };
 export type Category = { id: string; name: string; sortOrder: number; active: boolean };

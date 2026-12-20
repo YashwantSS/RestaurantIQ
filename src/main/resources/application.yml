@@ -16,6 +16,7 @@ spring:
   flyway:
     enabled: true
 server:
+  port: ${PORT:8080}
   error:
     include-message: never
   shutdown: graceful
@@ -24,6 +25,7 @@ app:
     secret: ${JWT_SECRET:local-dev-secret-key-change-this-to-a-long-random-value-123456}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:720}
   demo-data: ${DEMO_DATA:false}
+  public-demo: ${PUBLIC_DEMO:false}
   demo-organization-id: ${DEMO_ORGANIZATION_ID:}
   demo-branch-id: ${DEMO_BRANCH_ID:}
   demo-order-count: ${DEMO_ORDER_COUNT:30}
